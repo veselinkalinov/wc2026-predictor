@@ -101,7 +101,7 @@ def generate_evaluation_report() -> None:
     class_names = ["H (Home)", "D (Draw)", "A (Away)"]
     report = classification_report(y_test, y_preds, target_names=class_names)
 
-    logger.info(f"\nClassification Report (Holdout Test Set):\n{report}")
+    logger.info(f"\nClassification Report (Chronological Selection Window):\n{report}")
 
     # 5. Metrics
     acc = accuracy_score(y_test, y_preds)
@@ -188,7 +188,7 @@ def generate_evaluation_report() -> None:
         ax2.invert_yaxis()
     else:
         # Fallback to Permutation Feature Importance
-        logger.info("Computing permutation feature importance on holdout test set...")
+        logger.info("Computing permutation feature importance on the selection window...")
         try:
             from sklearn.inspection import permutation_importance
             result = permutation_importance(
@@ -202,7 +202,7 @@ def generate_evaluation_report() -> None:
                 importances[indices],
                 color="teal"
             )
-            ax2.set_xlabel("Mean Decrease in Holdout Accuracy")
+            ax2.set_xlabel("Mean Decrease in Selection-Window Accuracy")
             ax2.set_title(
                 f"Feature Importance (Permutation) — {meta.get('model_type', 'Model')}")
             ax2.invert_yaxis()
@@ -268,7 +268,7 @@ def generate_evaluation_report() -> None:
     with open(models_dir / "meta.json", "w") as f:
         json.dump(meta, f, indent=4)
 
-    logger.info("Evaluation complete. Updated meta.json with calibrated holdout results.")
+    logger.info("Evaluation complete. Updated meta.json with calibrated selection-window results.")
 
 
 if __name__ == "__main__":
