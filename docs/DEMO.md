@@ -11,10 +11,13 @@ This guide provides a short, repeatable walkthrough of the project for recruiter
 ### 1. Start the application
 
 ```bash
-docker compose up --build
+docker compose run --build --rm web python -m scripts.run_pipeline --demo
+docker compose up web
 ```
 
 Open `http://127.0.0.1:5000/`.
+
+The first command builds the image and trains on the included historical data. Historical predictions and simulation work without an API key. To check both endpoints from another terminal, run `python -m scripts.smoke_api`.
 
 ### 2. Generate a match prediction
 

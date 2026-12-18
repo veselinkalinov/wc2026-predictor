@@ -4,9 +4,10 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "5000:5000"
+      - "${PREDICTOR_PORT:-5000}:5000"
     env_file:
-      - .env
+      - path: .env
+        required: false
     volumes:
       - ./src:/app/src
       - ./scripts:/app/scripts
@@ -17,12 +18,14 @@ services:
     restart: always
 
   scheduler:
+    profiles: ["live"]
     build:
       context: .
       dockerfile: Dockerfile
     command: ["python", "-m", "scripts.scheduler"]
     env_file:
-      - .env
+      - path: .env
+        required: false
     volumes:
       - ./src:/app/src
       - ./scripts:/app/scripts

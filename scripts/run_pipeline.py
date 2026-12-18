@@ -5,6 +5,8 @@ Responsibility: Run the entire end-to-end ML pipeline sequentially:
 raw file check -> structural validation -> cleaning -> feature engineering -> training -> evaluation.
 """
 
+import argparse
+from pathlib import Path
 import sys
 from src.utils.logger import get_logger
 from src.data.fetch import check_raw_files
@@ -13,11 +15,18 @@ from src.data.clean import run_cleaning
 from src.features.build import build_feature_matrix
 from src.models.train import train_model
 from src.models.evaluate import generate_evaluation_report
+from src.utils.config import config
 
 logger = get_logger(__name__)
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Run historical training and evaluation.")
+    parser.add_argument("--demo", action="store_true", help="Run a smaller model comparison for the local walkthrough.")
+    args = parser.parse_args()
+    if args.demo and (Path(config["paths"]["models"]) / "best_model.pkl").exists():
+        parser.error("A trained model already exists. Use the existing model, or train the demo from a clean checkout.")
+
     logger.info("=" * 70)
     logger.info("STARTING END-TO-END MACHINE LEARNING PIPELINE")
     logger.info("=" * 70)
@@ -41,7 +50,7 @@ def main() -> None:
 
         # Step 5: Model training
         logger.info("[STEP 5/6] Training and tuning all ML models...")
-        train_model()
+        train_model(quick_demo=args.demo)
 
         # Step 6: Model evaluation
         logger.info("[STEP 6/6] Generating evaluation reports and plots...")

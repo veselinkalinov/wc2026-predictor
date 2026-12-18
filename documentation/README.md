@@ -2,6 +2,8 @@
 
 This curriculum turns the project reference documentation into a study path. Use it when you want to understand the code well enough to explain it in an interview or rebuild a similar project from scratch.
 
+The original pipeline uses a later chronological window to compare candidates and choose the winner. Where the curriculum calls those scores “holdout” scores, interpret them as selection-window results. The [fixed rolling benchmark](../docs/TEMPORAL_BENCHMARK.md) uses a separate protocol and documents its assumptions.
+
 The original reference file remains here:
 
 - `wc2026-files/MASTER_TECHNICAL_DOCUMENTATION.md`

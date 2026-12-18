@@ -219,7 +219,7 @@ def fit_production_calibrated_model(
     return production_model, production_base, n_splits
 
 
-def train_model() -> None:
+def train_model(*, quick_demo: bool = False) -> None:
     features_dir = Path(config["paths"]["features"])
     models_dir = Path(config["paths"]["models"])
     models_dir.mkdir(parents=True, exist_ok=True)
@@ -343,6 +343,11 @@ def train_model() -> None:
             "max_depth": [3, 5, 7],
         }
 
+    if quick_demo:
+        base_models = {"Logistic Regression": base_models["Logistic Regression"]}
+        grids = {"Logistic Regression": {"C": [1.0]}}
+        logger.info("Demo mode: compare fixed logistic regression and Poisson models.")
+
     selection_metric = config["model"].get("selection_metric", "log_loss")
     grid_scoring = "accuracy" if selection_metric == "accuracy" else "neg_log_loss"
     logger.info(f"Model selection metric: {selection_metric}")
@@ -433,7 +438,7 @@ def train_model() -> None:
     for i, idx in enumerate(y_test):
         y_test_one_hot[i, idx] = 1.0
 
-    logger.info("Calibrating and evaluating models on Holdout Test Set...")
+    logger.info("Calibrating and comparing models on the chronological selection window...")
     for model_name, clf in trained_base_models.items():
         # Tree models use isotonic calibration, linear/stacking use sigmoid
         method = calibration_method_for_model(model_name)
@@ -601,7 +606,7 @@ def train_model() -> None:
             "latest_match_date": df["date"].max().strftime("%Y-%m-%d"),
             "cv_splits": int(production_cv_splits[best_model_name]),
             "calibration": "CalibratedClassifierCV ensemble=False with StratifiedKFold out-of-fold calibration",
-            "note": "best_model.pkl and scaler.pkl are refit on all completed rows; holdout metrics come from evaluation_model.pkl.",
+            "note": "best_model.pkl and scaler.pkl are refit on all completed rows. evaluation_model.pkl reports scores from the chronological window used for model selection.",
         },
         "artifacts": {
             "production_model": "best_model.pkl",
